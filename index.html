@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>エコキュート工事 チェックリスト</title>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#2563eb;
+    }
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      background:rgba(246,247,251,.92);
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--line);
+      padding:12px 14px;
+      z-index:10;
+    }
+    .topbar{
+      max-width:860px;
+      margin:0 auto;
+    }
+    h1{
+      font-size:16px;
+      margin:0;
+      line-height:1.2;
+    }
+    .muted{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:4px;
+      line-height:1.4;
+    }
+
+    main{
+      max-width:860px;
+      margin:14px auto 140px; /* 下の操作バー分の余白 */
+      padding:0 14px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      margin-bottom:12px;
+      page-break-inside: avoid;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    label.field{ width:100%; }
+    .field span{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    input[type="text"], textarea{
+      width:100%;
+      padding:12px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      font-size:15px;
+      background:#fff;
+    }
+
+    textarea{
+      min-height:130px;
+      resize:vertical;
+      line-height:1.6;
+    }
+
+    h2{
+      font-size:15px;
+      margin:0 0 8px;
+    }
+
+    .desc{
+      font-size:13px;
+      color:var(--muted);
+      line-height:1.6;
+      margin-top:10px;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .item{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      break-inside: avoid;
+    }
+
+    .item input[type="checkbox"]{
+      width:22px;
+      height:22px;
+      accent-color: var(--accent);
+      margin-top:2px;
+      flex: 0 0 auto;
+    }
+
+    .item .text{
+      font-size:15px;
+      line-height:1.55;
+    }
+
+    /* 写真撮影の親子ブロック用 */
+    .group{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      width:100%;
+    }
+    .sub{
+      margin-left:34px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    /* ▼▼ 一番下の操作エリア（固定） ▼▼ */
+    .action-bar{
+      position:fixed;
+      left:0; right:0; bottom:0;
+      background:#ffffffee;
+      backdrop-filter: blur(10px);
+      border-top:1px solid var(--line);
+      padding:10px 12px;
+      z-index:20;
+    }
+
+    .action-inner{
+      max-width:860px;
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .action-buttons{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+    }
+
+    .action-buttons button{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:12px 14px;
+      border-radius:14px;
+      font-size:14px;
+      cursor:pointer;
+      touch-action: manipulation;
+    }
+
+    .action-buttons .primary{
+      background:var(--accent);
+      border-color:var(--accent);
+      color:#fff;
+      font-weight:700;
+    }
+
+    /* 印刷ボタンの状態 */
+    #btnPrint.dim{
+      opacity:.45;
+      filter:saturate(.75);
+    }
+    #btnPrint.ready{
+      box-shadow: 0 0 0 3px rgba(37,99,235,.18);
+      transform: translateY(-1px);
+    }
+    @media (prefers-reduced-motion: no-preference){
+      #btnPrint.ready{
+        animation: pop 1.2s ease-in-out infinite;
+      }
+      @keyframes pop{
+        0%,100%{ transform: translateY(-1px); }
+        50%{ transform: translateY(-2px); }
+      }
+    }
+
+    /* 進捗表示 */
+    .progress{
+      width:100%;
+      padding:4px 4px 0;
+    }
+    .progress-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    .progress-bar{
+      width:100%;
+      height:10px;
+      background:#e5e7eb;
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .progress-fill{
+      height:100%;
+      background:var(--accent);
+      width:0%;
+      transition: width .15s linear;
+    }
+
+    /* 印刷用 */
+    @media print{
+      header, .action-bar{ display:none !important; }
+      body{ background:#fff; }
+      main{ margin:0; padding:0; max-width:none; }
+      .card{
+        border-radius:0;
+        border:1px solid #000;
+        margin-bottom:10px;
+        box-shadow:none;
+      }
+      input[type="text"], textarea{
+        border-radius:0;
+        border:1px solid #000;
+      }
+      .item{
+        border-radius:0;
+        border:1px solid #000;
+        padding:6px;
+      }
+      .item input[type="checkbox"]{ width:16px; height:16px; }
+
+      /* ★ 印刷時のみ：チェック項目を2列に */
+      .print-two-col .list{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap:6px 10px;
+      }
+
+      textarea{ min-height:90px; }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <h1>エコキュート工事 チェックリスト</h1>
+    <div class="muted">現場でチェック → 「LINEで送る」→ 店で復元して印刷</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- 基本情報 -->
+  <section class="card">
+    <div class="row">
+      <label class="field">
+        <span>お客様氏名</span>
+        <input type="text" id="customerName" placeholder="例：山田 太郎">
+      </label>
+
+      <label class="field">
+        <span>設置住所</span>
+        <input type="text" id="address" placeholder="例：長浜市◯◯町◯◯">
+      </label>
+
+      <label class="field">
+        <span>機種名（品番）</span>
+        <input type="text" id="model" placeholder="例：HE-◯◯◯">
+      </label>
+    </div>
+
+    <p class="desc">
+      エコキュート施工後の不具合や設置ミスを防ぐためのチェックシートです。<br>
+      工事後必ずチェックしましょう。
+    </p>
+  </section>
+
+  <!-- 基礎・設置 -->
+  <section class="card print-two-col">
+    <h2>▶ 基礎・設置</h2>
+    <div class="list">
+      <label class="item"><input type="checkbox" data-key="kiso1"><div class="text">貯湯ユニットは水平、かつ安定していますか？</div></label>
+      <label class="item"><input type="checkbox" data-key="kiso2"><div class="text">ヒートポンプユニットは水平、かつ安定していますか？</div></label>
+      <label class="item"><input type="checkbox" data-key="kiso3"><div class="text">アンカーボルトで固定しましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="kiso4"><div class="text">メンテナンススペースは確保されていますか？</div></label>
+    </div>
+  </section>
+
+  <!-- 配管・接続 -->
+  <section class="card print-two-col">
+    <h2>▶ 配管・接続</h2>
+    <div class="list">
+      <label class="item"><input type="checkbox" data-key="pipe1"><div class="text">配管接続部に水漏れはありませんか？</div></label>
+      <label class="item"><input type="checkbox" data-key="pipe2"><div class="text">配管の保温工事は確実、かつ丁寧に行われていますか？</div></label>
+      <label class="item"><input type="checkbox" data-key="pipe3"><div class="text">排水の配管は適切ですか？</div></label>
+    </div>
+  </section>
+
+  <!-- 電気工事 -->
+  <section class="card print-two-col">
+    <h2>▶ 電気工事</h2>
+    <div class="list">
+      <label class="item"><input type="checkbox" data-key="elec1"><div class="text">200V電源は正常ですか？</div></label>
+      <label class="item"><input type="checkbox" data-key="elec2"><div class="text">アース線は確実に接続されていますか？</div></label>
+    </div>
+  </section>
+
+  <!-- 試運転等 -->
+  <section class="card print-two-col">
+    <h2>▶ 試運転等</h2>
+    <div class="list">
+      <label class="item"><input type="checkbox" data-key="test1"><div class="text">試運転はしましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="test2"><div class="text">エラーなどは表示されていませんか？</div></label>
+      <label class="item"><input type="checkbox" data-key="test3"><div class="text">貯湯タンクは満水になりましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="test4"><div class="text">ヒートポンプのファンは正常に回っていますか？</div></label>
+      <label class="item"><input type="checkbox" data-key="test5"><div class="text">お湯は正常に湧き上がっていますか？</div></label>
+    </div>
+  </section>
+
+  <!-- 書類・ご説明 -->
+  <section class="card print-two-col">
+    <h2>▶ 書類・ご説明</h2>
+    <div class="list">
+      <label class="item"><input type="checkbox" data-key="doc1"><div class="text">保証書をお預かりする旨、ご説明しましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="doc1"><div class="text">保証書をお預かりしましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="doc2"><div class="text">保証期間のご説明はしましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="doc3"><div class="text">ご説明書をお渡し・ご案内しましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="doc4"><div class="text">補助金の書類（2枚記入、押印）はいただきましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="doc4"><div class="text">免許証の写真を撮りましたか？</div></label>
+
+      <!-- 写真撮影：親子を1ブロック化（2列印刷でも崩れにくい） -->
+      <div class="item">
+        <input type="checkbox" data-key="doc5">
+        <div class="group">
+          <div class="text">補助金に使用する写真の撮影はしましたか？</div>
+          <div class="sub">
+            <label class="item" style="margin:0;"><input type="checkbox" data-key="photoBefore"><div class="text">施工前</div></label>
+            <label class="item" style="margin:0;"><input type="checkbox" data-key="photoAfter"><div class="text">施工後</div></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 伝票処理 -->
+  <section class="card print-two-col">
+    <h2>▶ 伝票処理</h2>
+    <div class="list">
+      <label class="item"><input type="checkbox" data-key="den1"><div class="text">伝票はあげましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="den2"><div class="text">補助金の書類は担当者へ渡しましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="den3"><div class="text">補助金用の写真・免許証の写真を担当者へ送りましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="den4"><div class="text">延長保証の加入の場合、担当者へ引継ぎしましたか？</div></label>
+      <label class="item"><input type="checkbox" data-key="den5"><div class="text">欠品した部材等、次回までに準備する部材はありませんでしたか？</div></label>
+    </div>
+  </section>
+
+  <!-- その他特記 -->
+  <section class="card">
+    <h2>その他、特記すべき事項</h2>
+    <textarea id="notes" placeholder="・&#10;・&#10;・&#10;・"></textarea>
+    <div class="desc">ここは自由入力。印刷にも反映されるよ。</div>
+  </section>
+
+  <!-- 締め -->
+  <section class="card">
+    <p style="line-height:1.7; margin:0;">
+      お疲れさまでした。<br>
+      この用紙を印刷して、伝票へ保証書と一緒に添付してください。
+    </p>
+
+    <label class="field" style="margin-top:12px;">
+      <span>確認担当者</span>
+      <input type="text" id="checker" placeholder="例：北川">
+    </label>
+  </section>
+
+</main>
+
+<!-- ▼▼ 一番下の操作エリア ▼▼ -->
+<div class="action-bar">
+  <div class="action-inner">
+
+    <div class="progress">
+      <div class="progress-top">
+        <span id="progressText">完了率：0%（残り0）</span>
+        <span id="progressCount">0 / 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="primary" id="btnShareLine">LINEで送る</button>
+      <button id="btnCopyCode">保存コードコピー</button>
+      <button id="btnPasteCode">保存コード貼付け復元</button>
+      <button class="primary dim" id="btnPrint">印刷</button>
+      <button id="btnReset">リセット</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ====== 設定 ======
+  const STORAGE_KEY = "ecocute_checklist_final_v1";
+  const checkboxSelector = 'input[type="checkbox"][data-key]';
+
+  const textIds = ["customerName","address","model","notes","checker"];
+
+  // ====== 状態取得/反映 ======
+  function getState(){
+    const state = {
+      customerName: document.getElementById("customerName").value || "",
+      address: document.getElementById("address").value || "",
+      model: document.getElementById("model").value || "",
+      notes: document.getElementById("notes").value || "",
+      checker: document.getElementById("checker").value || "",
+      checked: {}
+    };
+    document.querySelectorAll(checkboxSelector).forEach(cb=>{
+      state.checked[cb.dataset.key] = cb.checked;
+    });
+    return state;
+  }
+
+  function applyState(state){
+    document.getElementById("customerName").value = state.customerName || "";
+    document.getElementById("address").value = state.address || "";
+    document.getElementById("model").value = state.model || "";
+    document.getElementById("notes").value = state.notes || "";
+    document.getElementById("checker").value = state.checker || "";
+
+    const map = state.checked || {};
+    document.querySelectorAll(checkboxSelector).forEach(cb=>{
+      cb.checked = !!map[cb.dataset.key];
+    });
+
+    updateProgress();
+  }
+
+  // ====== ローカル保存 ======
+  function saveLocal(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(getState()));
+    }catch(e){}
+  }
+
+  function loadLocal(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return;
+      applyState(JSON.parse(raw));
+    }catch(e){}
+  }
+
+  // ====== 共有（LINE/保存コード） ======
+  function base64UrlEncode(str){
+    const b64 = btoa(unescape(encodeURIComponent(str)));
+    return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+
+  function base64UrlDecode(str){
+    let s = str.replace(/-/g,'+').replace(/_/g,'/');
+    while(s.length % 4) s += '=';
+    const txt = decodeURIComponent(escape(atob(s)));
+    return txt;
+  }
+
+  function makeRestoreToken(){
+    const json = JSON.stringify(getState());
+    return base64UrlEncode(json);
+  }
+
+  function makeRestoreLink(token){
+    const url = new URL(window.location.href);
+    url.hash = "data=" + token;
+    return url.toString();
+  }
+
+  function buildLineText(link){
+    const s = getState();
+    return `【エコキュート工事チェック】\n` +
+      `お客様：${s.customerName || "（未入力）"}\n` +
+      `住所：${s.address || "（未入力）"}\n` +
+      `機種：${s.model || "（未入力）"}\n\n` +
+      `復元リンク👇\n${link}`;
+  }
+
+  function tryRestoreFromHash(){
+    const h = (window.location.hash || "").replace(/^#/, "");
+    if(!h.startsWith("data=")) return;
+    const token = h.slice(5);
+    try{
+      const json = base64UrlDecode(token);
+      const state = JSON.parse(json);
+      applyState(state);
+      saveLocal();
+    }catch(e){}
+  }
+
+  async function shareToLine(){
+    const token = makeRestoreToken();
+    const link = makeRestoreLink(token);
+    const text = buildLineText(link);
+
+    if(navigator.share){
+      try{
+        await navigator.share({ text });
+        return;
+      }catch(e){}
+    }
+
+    const lineUrl = "line://msg/text/" + encodeURIComponent(text);
+    window.location.href = lineUrl;
+  }
+
+  async function copySaveCode(){
+    const token = makeRestoreToken();
+    const code = "ECOTOKEN:" + token;
+
+    try{
+      await navigator.clipboard.writeText(code);
+      alert("保存コードをコピーしたよ。LINEに貼って送れるで。");
+    }catch(e){
+      prompt("この保存コードをコピーしてLINEに貼って送ってね。", code);
+    }
+  }
+
+  function pasteSaveCode(){
+    const input = prompt("保存コードを貼り付けてね（ECOTOKEN:〜）");
+    if(!input) return;
+
+    const token = input.startsWith("ECOTOKEN:") ? input.slice(9) : input;
+
+    try{
+      const json = base64UrlDecode(token.trim());
+      const state = JSON.parse(json);
+      applyState(state);
+      saveLocal();
+      alert("復元したよ。印刷できるで。");
+    }catch(e){
+      alert("復元できんかった…保存コードが途中で切れてないか見てみて。");
+    }
+  }
+
+  // ====== 進捗（完了率） ======
+  function getProgress(){
+    const boxes = Array.from(document.querySelectorAll(checkboxSelector));
+    const total = boxes.length;
+    const checked = boxes.filter(b => b.checked).length;
+    const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+    const remaining = Math.max(0, total - checked);
+    return { total, checked, pct, remaining };
+  }
+
+  function updateProgress(){
+    const { total, checked, pct, remaining } = getProgress();
+
+    const t = document.getElementById("progressText");
+    const c = document.getElementById("progressCount");
+    const f = document.getElementById("progressFill");
+
+    if(t) t.textContent = `完了率：${pct}%（残り${remaining}）`;
+    if(c) c.textContent = `${checked} / ${total}`;
+    if(f) f.style.width = `${pct}%`;
+
+    // 印刷ボタン強調/薄く
+    const btnPrint = document.getElementById("btnPrint");
+    if(!btnPrint) return;
+
+    if(pct >= 100){
+      btnPrint.classList.remove("dim");
+      btnPrint.classList.add("ready");
+    }else{
+      btnPrint.classList.add("dim");
+      btnPrint.classList.remove("ready");
+    }
+  }
+
+  // ====== イベント（変更で保存＆進捗更新） ======
+  document.addEventListener("input", (e)=>{
+    const t = e.target;
+    if(!t) return;
+
+    if(textIds.includes(t.id) || (t.matches && t.matches(checkboxSelector))){
+      saveLocal();
+      updateProgress();
+    }
+  }, {passive:true});
+
+  document.addEventListener("change", (e)=>{
+    const t = e.target;
+    if(!t) return;
+
+    if(textIds.includes(t.id) || (t.matches && t.matches(checkboxSelector))){
+      saveLocal();
+      updateProgress();
+    }
+  }, {passive:true});
+
+  // ====== ボタン ======
+  document.getElementById("btnShareLine").addEventListener("click", shareToLine);
+  document.getElementById("btnCopyCode").addEventListener("click", copySaveCode);
+  document.getElementById("btnPasteCode").addEventListener("click", pasteSaveCode);
+
+  document.getElementById("btnPrint").addEventListener("click", ()=>{
+    const { pct, remaining } = getProgress();
+    if(pct < 100){
+      const ok = confirm(`まだ未チェックが${remaining}個あるけど、印刷する？`);
+      if(!ok) return;
+    }
+    window.print();
+  });
+
+  document.getElementById("btnReset").addEventListener("click", ()=>{
+    if(!confirm("すべてのチェックと入力をリセットする？")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    location.reload();
+  });
+
+  // ====== 起動時 ======
+  loadLocal();
+  tryRestoreFromHash();
+  updateProgress();
+</script>
+
+</body>
+</html>
